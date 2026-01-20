@@ -1,0 +1,7 @@
+{
+    "name": "ai-smart-notes",
+    "entry": "./edge-functions/notes-storage.js",
+    "assets": {
+        "directory": "./"
+    }
+}

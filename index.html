@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能笔记 - AI Smart Notes</title>
+    <meta name="description" content="AI驱动的智能笔记应用，支持自动摘要、内容扩写、智能润色">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 font-sans">
+    <!-- 主容器 -->
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- 顶部导航 -->
+        <header class="px-6 py-4 backdrop-blur-sm bg-white/70 border-b border-white/20 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1
+                            class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                            AI 智能笔记</h1>
+                        <p class="text-xs text-gray-500">AI-Powered Smart Notes</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-new-note"
+                        class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        新建笔记
+                    </button>
+                    <button id="btn-settings"
+                        class="p-2 bg-white/80 hover:bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                        title="设置">
+                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="flex-1 flex max-w-7xl mx-auto w-full p-6 gap-6">
+            <!-- 笔记列表侧边栏 -->
+            <aside class="w-80 flex-shrink-0">
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl shadow-gray-200/50 p-4 sticky top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-semibold text-gray-700">我的笔记</h2>
+                        <span id="notes-count" class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">0
+                            篇</span>
+                    </div>
+                    <div id="notes-list" class="space-y-2 max-h-[calc(100vh-220px)] overflow-y-auto">
+                        <!-- 笔记列表项将动态生成 -->
+                        <div class="text-center py-8 text-gray-400">
+                            <svg class="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                            <p class="text-sm">暂无笔记</p>
+                            <p class="text-xs mt-1">点击上方按钮创建</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 编辑区域 -->
+            <section class="flex-1 flex flex-col">
+                <div id="editor-container"
+                    class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl shadow-gray-200/50 flex-1 flex flex-col overflow-hidden">
+                    <!-- 工具栏 -->
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <input id="note-title" type="text" placeholder="输入笔记标题..."
+                            class="text-xl font-semibold text-gray-800 bg-transparent border-none outline-none flex-1 placeholder-gray-300">
+                        <div class="flex items-center gap-2">
+                            <button id="btn-ai-summarize"
+                                class="ai-btn px-3 py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm rounded-lg shadow-md shadow-purple-500/30 hover:shadow-lg transition-all duration-300 flex items-center gap-1.5"
+                                title="AI 摘要">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                摘要
+                            </button>
+                            <button id="btn-ai-expand"
+                                class="ai-btn px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm rounded-lg shadow-md shadow-cyan-500/30 hover:shadow-lg transition-all duration-300 flex items-center gap-1.5"
+                                title="AI 扩写">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                                </svg>
+                                扩写
+                            </button>
+                            <button id="btn-ai-polish"
+                                class="ai-btn px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm rounded-lg shadow-md shadow-amber-500/30 hover:shadow-lg transition-all duration-300 flex items-center gap-1.5"
+                                title="AI 润色">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                </svg>
+                                润色
+                            </button>
+                            <button id="btn-save-note"
+                                class="px-4 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm rounded-lg shadow-md shadow-green-500/30 hover:shadow-lg transition-all duration-300 flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                                </svg>
+                                保存
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 编辑器主体 -->
+                    <div class="flex-1 flex flex-col p-6">
+                        <textarea id="note-content" placeholder="开始写点什么吧..."
+                            class="flex-1 resize-none bg-transparent border-none outline-none text-gray-700 leading-relaxed placeholder-gray-300 text-base"></textarea>
+                    </div>
+
+                    <!-- AI 摘要区域 -->
+                    <div id="summary-panel"
+                        class="hidden px-6 py-4 border-t border-gray-100 bg-gradient-to-r from-purple-50 to-pink-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-semibold text-purple-700 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                AI 智能摘要
+                            </h3>
+                            <button id="btn-close-summary" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="summary-content" class="text-sm text-gray-600 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 标签区域 -->
+                    <div class="px-6 py-3 border-t border-gray-100 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        <div id="tags-container" class="flex items-center gap-2 flex-wrap">
+                            <!-- 标签将动态生成 -->
+                        </div>
+                        <input id="tag-input" type="text" placeholder="添加标签..."
+                            class="text-sm bg-transparent border-none outline-none text-gray-600 placeholder-gray-300 w-24">
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="px-6 py-4 text-center text-sm text-gray-400">
+            <p>Powered by AI • 基于阿里云 ESA 边缘存储</p>
+        </footer>
+    </div>
+
+    <!-- 示例笔记区域 -->
+    <div id="examples-panel" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl px-4 py-3 flex items-center gap-3">
+            <span class="text-sm text-gray-500 font-medium">试试示例:</span>
+            <button
+                class="example-btn px-3 py-1.5 bg-blue-50 text-blue-600 text-sm rounded-lg hover:bg-blue-100 transition-all"
+                data-example="meeting">📅 会议记录</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-purple-50 text-purple-600 text-sm rounded-lg hover:bg-purple-100 transition-all"
+                data-example="study">📚 学习笔记</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-green-50 text-green-600 text-sm rounded-lg hover:bg-green-100 transition-all"
+                data-example="idea">💡 创意想法</button>
+            <button
+                class="example-btn px-3 py-1.5 bg-amber-50 text-amber-600 text-sm rounded-lg hover:bg-amber-100 transition-all"
+                data-example="travel">✈️ 旅行计划</button>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-scale-in">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-800">模型设置</h3>
+                <button id="btn-close-settings" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">API 地址</label>
+                    <input id="api-url" type="text" placeholder="https://api.openai.com/v1"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+                    <input id="api-key" type="password" placeholder="sk-..."
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">模型名称</label>
+                    <input id="model-name" type="text" placeholder="gpt-3.5-turbo"
+                        class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
+                <button id="btn-cancel-settings"
+                    class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl transition-colors">取消</button>
+                <button id="btn-save-settings"
+                    class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl shadow-md hover:shadow-lg transition-all">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl px-6 py-4 flex items-center gap-3 animate-slide-in">
+            <div id="toast-icon" class="w-8 h-8 rounded-full flex items-center justify-center"></div>
+            <div>
+                <p id="toast-title" class="font-semibold text-gray-800"></p>
+                <p id="toast-message" class="text-sm text-gray-500"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div id="loading-overlay"
+        class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-200 border-t-blue-500 rounded-full animate-spin mx-auto mb-4">
+            </div>
+            <p id="loading-text" class="text-gray-600 font-medium">AI 正在思考中...</p>
+        </div>
+    </div>
+
+    <script src="js/aiService.js"></script>
+    <script src="js/storageService.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

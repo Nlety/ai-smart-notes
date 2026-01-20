@@ -1,0 +1,304 @@
+/* AI Smart Notes - 自定义样式 */
+
+/* 字体配置 */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* 动画效果 */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* 笔记列表项样式 */
+.note-item {
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.note-item:hover {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border-color: #bae6fd;
+}
+
+.note-item.active {
+  background: linear-gradient(135deg, #dbeafe, #c7d2fe);
+  border-color: #93c5fd;
+}
+
+.note-item .note-title {
+  font-weight: 500;
+  color: #1e293b;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-item .note-date {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.note-item .note-preview {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 标签样式 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #f0f9ff, #ede9fe);
+  color: #6366f1;
+  font-size: 12px;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+
+.tag:hover {
+  background: linear-gradient(135deg, #dbeafe, #ddd6fe);
+}
+
+.tag .remove-tag {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.tag .remove-tag:hover {
+  opacity: 1;
+}
+
+/* AI 按钮动态效果 */
+.ai-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.ai-btn:hover::before {
+  left: 100%;
+}
+
+.ai-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-btn:disabled::before {
+  display: none;
+}
+
+/* 加载状态 */
+.ai-btn.loading {
+  pointer-events: none;
+}
+
+.ai-btn.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 编辑器区域 */
+#note-content {
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+#note-content::placeholder {
+  color: #cbd5e1;
+}
+
+/* 玻璃态效果增强 */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Toast 样式变体 */
+.toast-success .toast-icon {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.toast-error .toast-icon {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.toast-info .toast-icon {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.toast-warning .toast-icon {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  aside {
+    display: none;
+  }
+  
+  main {
+    flex-direction: column;
+  }
+  
+  #editor-container {
+    min-height: calc(100vh - 200px);
+  }
+  
+  .ai-btn span {
+    display: none;
+  }
+  
+  .ai-btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* 选中文本样式 */
+::selection {
+  background: rgba(99, 102, 241, 0.2);
+  color: inherit;
+}
+
+/* 隐藏类 */
+.hidden {
+  display: none !important;
+}
+
+/* 弹窗显示 */
+#settings-modal.show {
+  display: flex !important;
+}
+
+#loading-overlay.show {
+  display: flex !important;
+}
+
+#toast.show {
+  display: block !important;
+}
+
+/* 删除按钮 */
+.delete-btn {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.note-item:hover .delete-btn {
+  opacity: 1;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  opacity: 0.5;
+}
